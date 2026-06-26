@@ -1,5 +1,10 @@
 // wasm-api.js
 
+const OPS = {
+    OP_01: 1,
+    OP_02 :2
+};
+
 const WasmAPI = {
     teavm: null,
 
@@ -15,16 +20,16 @@ const WasmAPI = {
         console.log("Wasm cargado y listo.");
     },
 
-    // 2. TUS FUNCIONES PÚBLICAS (Aquí creas los métodos bonitos)
+    // 2. FUNCIONES PÚBLICAS
 
-    saludar: function(nombre) {
+    runFunction: function(id, param) {
         if (!this.teavm) return "Error: Wasm no cargado";
 
         // a) Convertir JS String -> Puntero Wasm
-        const ptrEntrada = this._jsToWasm(nombre);
+        const ptrEntrada = this._jsToWasm(param);
 
         // b) Ejecutar función Java (buscando en exports)
-        const ptrSalida = this.teavm.instance.exports.generarSaludo(ptrEntrada);
+        const ptrSalida = this.teavm.instance.exports.runFunction(id, ptrEntrada);
 
         // c) Convertir Puntero Wasm -> JS String
         return this._wasmToJs(ptrSalida);
