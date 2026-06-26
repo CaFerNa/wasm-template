@@ -5,16 +5,18 @@
     <title>Plantilla Wasm</title>
     <!-- 1. Cargamos el Runtime generado por TeaVM -->
     <script src="wasm/template.wasm-runtime.js"></script>
-    <!-- 2. Cargamos nuestra nueva API bonita -->
+    <!-- 2. Cargamos nuestra API -->
     <script src="wasm/template-api.js"></script>
 </head>
-<body>
+<body id="body">
 
-<h1>Ejemplo Limpio de Wasm</h1>
+<h1>Plantilla de Wasm</h1>
 
 <div style="margin-bottom: 20px;">
-    <input type="text" id="inputNombre" placeholder="Tu nombre aquí">
-    <button id="btn-action">Obtener HTML de Java</button>
+    <p><input type="text" id="inputNombre" placeholder="Tu nombre aquí">
+    <button type="button" id="1">Obtener saludo de Java</button></p>
+    <p><button type="button" id="2">Obtener acción de Java</button></p></p>
+
 </div>
 
 <div id="display" style="border: 1px solid #ccc; padding: 20px; min-height: 50px;">
@@ -25,18 +27,16 @@
     // 1. Iniciamos la API al cargar la página
     window.onload = async () => {
         await WasmAPI.init('wasm/template.wasm');
-        document.getElementById('display').innerText = "Sistema listo. Escribe algo.";
+        document.getElementById('body').onclick = function (event) {
+            let nombre = "";
+            if (event.target.type === 'button') {
+                let id = event.target.id;
+                let numero = parseInt(id);
+                nombre = document.getElementById('inputNombre').value;
+                document.getElementById('display').innerHTML = WasmAPI.runFunction(id, nombre);
+            }
+        }
     };
-
-    // 2. Usamos la función limpia en el evento
-    document.getElementById('btn-action').onclick = function () {
-        const nombre = document.getElementById('inputNombre').value;
-
-        // ¡MIRA QUÉ LIMPIO! Una sola línea, sin conversiones raras aquí.
-        const htmlDesdeJava = WasmAPI.saludar(nombre);
-
-        document.getElementById('display').innerHTML = htmlDesdeJava;
-    }
 </script>
 
 </body>
